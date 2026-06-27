@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Sorting Visualizer</title>
+  <style>
+    body {
+      background: #e8f0fe;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      color: #333333;
+      padding: 30px;
+    }
+
+    h1 {
+      font-size: 26px;
+      margin-bottom: 6px;
+      color: #333333;
+    }
+
+    p {
+      color: #666666;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 18px;
+      margin: 5px;
+      font-size: 14px;
+      font-weight: bold;
+      border: 2px solid #333333;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #ffffff;
+      color: #333333;
+    }
+
+    button:hover { background: #333333; color: white; }
+    button:disabled { background: #cccccc; border-color: #cccccc; color: #888; cursor: not-allowed; }
+
+    #bars-container {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 200px;
+      margin: 24px auto;
+      max-width: 600px;
+      background: #f5f5f5;
+      border: 2px solid #cccccc;
+      padding: 16px;
+      border-radius: 8px;
+    }
+
+    .bar {
+      width: 20px;
+      border-radius: 3px 3px 0 0;
+      background: #6699cc;
+    }
+
+    .comparing { background: #ffaa00; } /* orange - being compared */
+    .swapping  { background: #cc4444; } /* red    - being swapped  */
+    .sorted    { background: #44aa44; } /* green  - sorted         */
+
+    #status {
+      font-size: 15px;
+      margin: 10px;
+      color: #333333;
+      font-weight: bold;
+    }
+
+    .stats {
+      font-size: 14px;
+      color: #555555;
+      margin: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Sorting Visualizer</h1>
+  <p>Watch Bubble Sort and Selection Sort step by step</p>
+
+  <button onclick="newArray()">New Array</button>
+  <button onclick="bubbleSort()">Bubble Sort</button>
+  <button onclick="selectionSort()">Selection Sort</button>
+  <button onclick="insertionSort()">Insertion Sort</button>
+
+  <div id="bars-container"></div>
+
+  <div id="status">Press the sort button to start sorting!</div>
+  <div class="stats">
+    Comparisons: <b id="comps">0</b> &nbsp;|&nbsp; Swaps: <b id="swaps">0</b>
+  </div>
+
+<script>
+
+  // Our array of numbers
+  let arr = [];
+  let comparisons = 0;
+  let swapsDone = 0;
+
+  // Step 1: Create random numbers and draw bars
+  function newArray() {
+    arr = [];
+    for (let i = 0; i < 20; i++) {
+      arr.push(Math.floor(Math.random() * 150) + 20); // random number 20-170
+    }
+    comparisons = 0;
+    swapsDone = 0;
+    updateStats();
+    drawBars(arr, [], [], []);
+    document.getElementById("status").textContent = "Press the sort button to start sorting!";
+  }
+
+  // Step 2: Draw bars on screen
+  // comparing = yellow bars, swapping = purple bars, sorted = green bars
+  function drawBars(array, comparing, swapping, sorted) {
+    const container = document.getElementById("bars-container");
+    container.innerHTML = ""; // clear old bars
+
+    const maxVal = Math.max(...array);
+
+    for (let i = 0; i < array.length; i++) {
+      const bar = document.createElement("div");
+      bar.className = "bar";
+
+      // Set height based on value
+      bar.style.height = (array[i] / maxVal * 180) + "px";
+
+      // Set color based on state
+      if (sorted.includes(i)) {
+        bar.className = "bar sorted";
+      } else if (swapping.includes(i)) {
+        bar.className = "bar swapping";
+      } else if (comparing.includes(i)) {
+        bar.className = "bar comparing";
+      }
+
+      container.appendChild(bar);
+    }
+  }
+
+  // Step 3: Helper - pause for animation
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  // Step 4: Update stats on screen
+  function updateStats() {
+    document.getElementById("comps").textContent = comparisons;
+    document.getElementById("swaps").textContent = swapsDone;
+  }
+
+  // ─────────────────────────────────────────
+  // BUBBLE SORT
+  // Compare two neighbours. If left > right, swap.
+  // Repeat until sorted.
+  // ─────────────────────────────────────────
+  async function bubbleSort() {
+    document.getElementById("status").textContent = "Bubble Sort running...";
+    comparisons = 0; swapsDone = 0;
+
+    let n = arr.length;
+    let sorted = [];
+
+    for (let i = 0; i < n - 1; i++) {
+      for (let j = 0; j < n - i - 1; j++) {
+
+        // Show yellow: we are comparing j and j+1
+        comparisons++;
+        drawBars(arr, [j, j+1], [], sorted);
+        updateStats();
+        await sleep(150);
+
+        // If left bar is bigger, swap them
+        if (arr[j] > arr[j+1]) {
+          let temp = arr[j];
+          arr[j] = arr[j+1];
+          arr[j+1] = temp;
+          swapsDone++;
+
+          // Show purple: we just swapped
+          drawBars(arr, [], [j, j+1], sorted);
+          updateStats();
+          await sleep(150);
+        }
+      }
+      // Last bar in this round is in correct place → mark green
+      sorted.push(n - 1 - i);
+    }
+    sorted.push(0);
+
+    drawBars(arr, [], [], sorted);
+    document.getElementById("status").textContent = "✅ Bubble Sort Done!";
+  }
+
+  // ─────────────────────────────────────────
+  // SELECTION SORT
+  // Find the smallest number. Put it at the front.
+  // Repeat for remaining array.
+  // ─────────────────────────────────────────
+  async function selectionSort() {
+    document.getElementById("status").textContent = "Selection Sort running...";
+    comparisons = 0; swapsDone = 0;
+
+    let n = arr.length;
+    let sorted = [];
+
+    for (let i = 0; i < n; i++) {
+      let minIndex = i; // assume first unsorted is minimum
+
+      for (let j = i + 1; j < n; j++) {
+        // Show yellow: comparing current with minimum
+        comparisons++;
+        drawBars(arr, [minIndex, j], [], sorted);
+        updateStats();
+        await sleep(150);
+
+        // Found a smaller number
+        if (arr[j] < arr[minIndex]) {
+          minIndex = j;
+        }
+      }
+
+      // Swap minimum to correct position
+      if (minIndex !== i) {
+        let temp = arr[i];
+        arr[i] = arr[minIndex];
+        arr[minIndex] = temp;
+        swapsDone++;
+
+        // Show purple: we just swapped
+        drawBars(arr, [], [i, minIndex], sorted);
+        updateStats();
+        await sleep(150);
+      }
+
+      // This position is sorted → mark green
+      sorted.push(i);
+    }
+
+    drawBars(arr, [], [], sorted);
+    document.getElementById("status").textContent = "✅ Selection Sort Done!";
+  }
+
+  // ─────────────────────────────────────────
+  // INSERTION SORT
+  // Pick one element at a time.
+  // Insert it into its correct position in the sorted part.
+  // Like sorting playing cards in your hand!
+  // ─────────────────────────────────────────
+  async function insertionSort() {
+    document.getElementById("status").textContent = "Insertion Sort running...";
+    comparisons = 0; swapsDone = 0;
+
+    let n = arr.length;
+    let sorted = [0]; // first element is already "sorted"
+
+    for (let i = 1; i < n; i++) {
+      let key = arr[i]; // pick this element
+      let j = i - 1;
+
+      // Move elements that are greater than key one position ahead
+      while (j >= 0 && arr[j] > key) {
+        comparisons++;
+        arr[j + 1] = arr[j]; // shift right
+        swapsDone++;
+
+        // Show purple: shifting happening
+        drawBars(arr, [j], [j + 1], sorted);
+        updateStats();
+        await sleep(150);
+
+        j--;
+      }
+
+      // Place key in its correct position
+      arr[j + 1] = key;
+      sorted.push(i);
+
+      // Show yellow: key placed correctly
+      drawBars(arr, [j + 1], [], sorted);
+      updateStats();
+      await sleep(150);
+    }
+
+    drawBars(arr, [], [], sorted);
+    document.getElementById("status").textContent = "✅ Insertion Sort Done!";
+  }
+
+  // Start with a random array on page load
+  newArray();
+
+</script>
+</body>
+</html>
