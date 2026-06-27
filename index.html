@@ -58,9 +58,9 @@
       background: #6699cc;
     }
 
-    .comparing { background: #ffaa00; } /* orange - being compared */
-    .swapping  { background: #cc4444; } /* red    - being swapped  */
-    .sorted    { background: #44aa44; } /* green  - sorted         */
+    .comparing { background: #ffaa00; } 
+    .swapping  { background: #cc4444; } 
+    .sorted    { background: #44aa44; } 
 
     #status {
       font-size: 15px;
@@ -94,17 +94,13 @@
   </div>
 
 <script>
-
-  // Our array of numbers
   let arr = [];
   let comparisons = 0;
   let swapsDone = 0;
-
-  // Step 1: Create random numbers and draw bars
   function newArray() {
     arr = [];
     for (let i = 0; i < 20; i++) {
-      arr.push(Math.floor(Math.random() * 150) + 20); // random number 20-170
+      arr.push(Math.floor(Math.random() * 150) + 20); 
     }
     comparisons = 0;
     swapsDone = 0;
@@ -113,19 +109,15 @@
     document.getElementById("status").textContent = "Press the sort button to start sorting!";
   }
 
-  // Step 2: Draw bars on screen
-  // comparing = yellow bars, swapping = purple bars, sorted = green bars
   function drawBars(array, comparing, swapping, sorted) {
     const container = document.getElementById("bars-container");
-    container.innerHTML = ""; // clear old bars
+    container.innerHTML = ""; 
 
     const maxVal = Math.max(...array);
 
     for (let i = 0; i < array.length; i++) {
       const bar = document.createElement("div");
       bar.className = "bar";
-
-      // Set height based on value
       bar.style.height = (array[i] / maxVal * 180) + "px";
 
       // Set color based on state
@@ -140,23 +132,15 @@
       container.appendChild(bar);
     }
   }
-
-  // Step 3: Helper - pause for animation
   function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
-  // Step 4: Update stats on screen
+  
   function updateStats() {
     document.getElementById("comps").textContent = comparisons;
     document.getElementById("swaps").textContent = swapsDone;
   }
-
-  // ─────────────────────────────────────────
-  // BUBBLE SORT
-  // Compare two neighbours. If left > right, swap.
-  // Repeat until sorted.
-  // ─────────────────────────────────────────
   async function bubbleSort() {
     document.getElementById("status").textContent = "Bubble Sort running...";
     comparisons = 0; swapsDone = 0;
@@ -167,26 +151,22 @@
     for (let i = 0; i < n - 1; i++) {
       for (let j = 0; j < n - i - 1; j++) {
 
-        // Show yellow: we are comparing j and j+1
         comparisons++;
         drawBars(arr, [j, j+1], [], sorted);
         updateStats();
         await sleep(150);
 
-        // If left bar is bigger, swap them
         if (arr[j] > arr[j+1]) {
           let temp = arr[j];
           arr[j] = arr[j+1];
           arr[j+1] = temp;
           swapsDone++;
-
-          // Show purple: we just swapped
           drawBars(arr, [], [j, j+1], sorted);
           updateStats();
           await sleep(150);
         }
       }
-      // Last bar in this round is in correct place → mark green
+    
       sorted.push(n - 1 - i);
     }
     sorted.push(0);
@@ -195,11 +175,7 @@
     document.getElementById("status").textContent = "✅ Bubble Sort Done!";
   }
 
-  // ─────────────────────────────────────────
-  // SELECTION SORT
-  // Find the smallest number. Put it at the front.
-  // Repeat for remaining array.
-  // ─────────────────────────────────────────
+
   async function selectionSort() {
     document.getElementById("status").textContent = "Selection Sort running...";
     comparisons = 0; swapsDone = 0;
@@ -208,35 +184,32 @@
     let sorted = [];
 
     for (let i = 0; i < n; i++) {
-      let minIndex = i; // assume first unsorted is minimum
+      let minIndex = i; 
 
       for (let j = i + 1; j < n; j++) {
-        // Show yellow: comparing current with minimum
+
         comparisons++;
         drawBars(arr, [minIndex, j], [], sorted);
         updateStats();
         await sleep(150);
 
-        // Found a smaller number
+        
         if (arr[j] < arr[minIndex]) {
           minIndex = j;
         }
       }
 
-      // Swap minimum to correct position
       if (minIndex !== i) {
         let temp = arr[i];
         arr[i] = arr[minIndex];
         arr[minIndex] = temp;
         swapsDone++;
 
-        // Show purple: we just swapped
         drawBars(arr, [], [i, minIndex], sorted);
         updateStats();
         await sleep(150);
       }
 
-      // This position is sorted → mark green
       sorted.push(i);
     }
 
@@ -244,30 +217,23 @@
     document.getElementById("status").textContent = "✅ Selection Sort Done!";
   }
 
-  // ─────────────────────────────────────────
-  // INSERTION SORT
-  // Pick one element at a time.
-  // Insert it into its correct position in the sorted part.
-  // Like sorting playing cards in your hand!
-  // ─────────────────────────────────────────
+
   async function insertionSort() {
     document.getElementById("status").textContent = "Insertion Sort running...";
     comparisons = 0; swapsDone = 0;
 
     let n = arr.length;
-    let sorted = [0]; // first element is already "sorted"
+    let sorted = [0];
 
     for (let i = 1; i < n; i++) {
       let key = arr[i]; // pick this element
       let j = i - 1;
 
-      // Move elements that are greater than key one position ahead
+    
       while (j >= 0 && arr[j] > key) {
         comparisons++;
-        arr[j + 1] = arr[j]; // shift right
+        arr[j + 1] = arr[j]; 
         swapsDone++;
-
-        // Show purple: shifting happening
         drawBars(arr, [j], [j + 1], sorted);
         updateStats();
         await sleep(150);
@@ -275,11 +241,8 @@
         j--;
       }
 
-      // Place key in its correct position
       arr[j + 1] = key;
       sorted.push(i);
-
-      // Show yellow: key placed correctly
       drawBars(arr, [j + 1], [], sorted);
       updateStats();
       await sleep(150);
@@ -288,8 +251,6 @@
     drawBars(arr, [], [], sorted);
     document.getElementById("status").textContent = "✅ Insertion Sort Done!";
   }
-
-  // Start with a random array on page load
   newArray();
 
 </script>
